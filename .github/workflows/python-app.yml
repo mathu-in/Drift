@@ -33,3 +33,11 @@ jobs:
       # Step 4: Run tests
       - name: Run tests
         run: pytest
+
+      # Step 5: Deploy application
+      - name: Deploy to Azure
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ims-traffic-prediction
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: .
