@@ -1,6 +1,6 @@
-name: Python CI
+name: Telecom ML CI/CD Pipeline
 
-# Trigger the workflow on any push to the main branch or pull request
+# Trigger when code is pushed or a pull request is created
 on:
   push:
     branches:
@@ -9,20 +9,27 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
+
+  # =========================
+  # CI: Continuous Integration
+  # =========================
   test:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Check out the code from the repository
-      - name: Check out code
-        uses: actions/checkout@v2
+      # Step 1: Download code
+      - name: Checkout code
+        uses: actions/checkout@v6
 
-      # Step 2: Set up Python environment
-      - name: Set up Python
-        uses: actions/setup-python@v2
+      # Step 2: Setup Python
+      - name: Setup Python
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.8'
+          python-version: '3.11'
 
       # Step 3: Install dependencies
       - name: Install dependencies
@@ -30,11 +37,26 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Step 4: Run tests
+      # Step 4: Run automated tests
       - name: Run tests
         run: pytest
 
-      # Step 5: Deploy application
+  # =========================
+  # CD: Continuous Deployment
+  # =========================
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    steps:
+      # Step 5: Download code
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # Step 6: Deploy Flask application
       - name: Deploy to Azure
         uses: azure/webapps-deploy@v3
         with:
